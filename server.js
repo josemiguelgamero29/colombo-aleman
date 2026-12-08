@@ -16,34 +16,23 @@ const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'cambia-este-secreto-
 const ROOT = __dirname;
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const BUNDLED_VIDEO_DIR = path.join(PUBLIC_DIR, 'videos');
 const RUNTIME_DIR = IS_VERCEL
   ? path.join(os.tmpdir(), 'guia-sena-colombo-aleman')
   : ROOT;
-const VIDEO_DIR = IS_VERCEL
+const UPLOAD_VIDEO_DIR = IS_VERCEL
   ? path.join(RUNTIME_DIR, 'videos')
   : path.join(PUBLIC_DIR, 'videos');
 const DATA_FILE = IS_VERCEL
   ? path.join(RUNTIME_DIR, 'locations.json')
   : path.join(ROOT, 'data', 'locations.json');
 
-fs.mkdirSync(VIDEO_DIR, { recursive: true });
+fs.mkdirSync(UPLOAD_VIDEO_DIR, { recursive: true });
 
 if (IS_VERCEL) {
   const sourceDataFile = path.join(ROOT, 'data', 'locations.json');
   if (!fs.existsSync(DATA_FILE) && fs.existsSync(sourceDataFile)) {
     fs.copyFileSync(sourceDataFile, DATA_FILE);
-  }
-
-  const bundledVideoDir = path.join(PUBLIC_DIR, 'videos');
-  if (fs.existsSync(bundledVideoDir)) {
-    for (const filename of fs.readdirSync(bundledVideoDir)) {
-      if (path.extname(filename).toLowerCase() !== '.mp4') continue;
-      const source = path.join(bundledVideoDir, filename);
-      const target = path.join(VIDEO_DIR, filename);
-      if (!fs.existsSync(target) && fs.existsSync(source)) {
-        fs.copyFileSync(source, target);
-      }
-    }
   }
 }
 
@@ -104,11 +93,14 @@ app.get('/api/admin/status', (req, res) => {
 
 app.get('/api/locations', (req, res) => {
   try {
-    const locations = readLocations().map(location => ({
-      ...location,
-      videoUrl: fs.existsSync(path.join(VIDEO_DIR, location.video)) ? `/videos/${location.video}` : null,
-      videoAvailable: fs.existsSync(path.join(VIDEO_DIR, location.video))
-    }));
+    const locations = readLocations().map(location => {
+      const fileExists = Boolean(resolveVideoFile(location.video));
+      return {
+        ...location,
+        videoUrl: fileExists ? `/videos/${location.video}` : null,
+        videoAvailable: fileExists
+      };
+    });
     res.json({ success: true, locations });
   } catch (error) {
     console.error('Error leyendo ubicaciones:', error);
@@ -119,7 +111,7 @@ app.get('/api/locations', (req, res) => {
 app.get('/api/locations/:id', (req, res) => {
   const location = readLocations().find(item => item.id === req.params.id);
   if (!location) return res.status(404).json({ error: 'Destino no encontrado.' });
-  const videoAvailable = fs.existsSync(path.join(VIDEO_DIR, location.video));
+  const videoAvailable = Boolean(resolveVideoFile(location.video));
   res.json({ ...location, videoUrl: videoAvailable ? `/videos/${location.video}` : null, videoAvailable });
 });
 
@@ -129,8 +121,8 @@ app.get('/videos/:filename', (req, res) => {
   const filename = path.basename(req.params.filename);
   if (!allowedVideos.has(filename)) return res.status(404).send('Video no encontrado');
 
-  const filePath = path.join(VIDEO_DIR, filename);
-  if (!fs.existsSync(filePath)) return res.status(404).send('El video aún no está disponible');
+  const filePath = resolveVideoFile(filename);
+  if (!filePath) return res.status(404).send('El video aún no está disponible');
 
   const stat = fs.statSync(filePath);
   res.set({
@@ -174,7 +166,7 @@ app.head('/videos/:filename', (req, res, next) => {
 });
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, VIDEO_DIR),
+  destination: (req, file, cb) => cb(null, UPLOAD_VIDEO_DIR),
   filename: (req, file, cb) => cb(null, `.upload-${Date.now()}-${Math.random().toString(36).slice(2)}.mp4.tmp`)
 });
 
@@ -198,7 +190,7 @@ app.post('/api/admin/upload', requireAdmin, upload.single('video'), (req, res) =
       if (req.file) fs.unlinkSync(req.file.path);
       return res.status(400).json({ error: 'Destino no válido.' });
     }
-    const target = path.join(VIDEO_DIR, location.video);
+    const target = path.join(UPLOAD_VIDEO_DIR, location.video);
     const temp = req.file.path;
     fs.renameSync(temp, target);
     res.json({ success: true, message: `${location.name} actualizado correctamente.`, videoUrl: `/videos/${location.video}?v=${Date.now()}` });
@@ -237,4 +229,13 @@ if (require.main === module) {
     console.log(`Guía Virtual SENA Colombo Alemán disponible en http://localhost:${PORT}`);
     console.log(`Panel administrativo: http://localhost:${PORT}/admin`);
   });
+}
+
+function resolveVideoFile(filename) {
+  const safeName = path.basename(filename);
+  const uploadedFile = path.join(UPLOAD_VIDEO_DIR, safeName);
+  if (fs.existsSync(uploadedFile)) return uploadedFile;
+
+  const bundledFile = path.join(BUNDLED_VIDEO_DIR, safeName);
+  return fs.existsSync(bundledFile) ? bundledFile : null;
 }

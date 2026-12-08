@@ -100,4 +100,6 @@ En Vercel, `process.env.VERCEL` activa el modo serverless:
 - Los datos temporales se copian a `os.tmpdir()/guia-sena-colombo-aleman/locations.json`.
 - Los videos y cargas administrativas se guardan temporalmente en `os.tmpdir()/guia-sena-colombo-aleman/videos/`.
 
-El sistema de archivos de Vercel es persistente solo durante la ejecución de una instancia. Los videos incluidos en el repositorio deben volver a empaquetarse dentro de `public/videos/`; las cargas hechas desde `/admin` tienen persistencia temporal en `/tmp` y pueden desaparecer entre despliegues o instancias sin almacenamiento externo.
+El sistema de archivos de Vercel es persistente solo durante la ejecución de una instancia. Los videos incluidos se sirven directamente desde `public/videos/`; las cargas administrativas nuevas se guardan temporalmente en `os.tmpdir()/guia-sena-colombo-aleman/videos/`.
+
+El sistema de archivos de Vercel es persistente solo durante la ejecución de una instancia. Los videos incluidos deben estar versionados dentro de `public/videos/`; las cargas hechas desde `/admin` tienen persistencia temporal en `/tmp` y pueden desaparecer entre despliegues o instancias sin almacenamiento externo.
