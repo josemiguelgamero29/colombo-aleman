@@ -85,3 +85,19 @@ Ejecuta el proyecto detrás de HTTPS y un proxy compatible, por ejemplo Nginx. C
 - `POST /api/admin/upload`: carga protegida de videos.
 
 No se requiere una base de datos externa. Para editar destinos, descripciones o sinónimos, modifica `data/locations.json`.
+
+## Despliegue en Vercel
+
+El proyecto incluye `vercel.json` y exporta la aplicación Express para ejecución serverless.
+
+1. Configura en Vercel las variables `ADMIN_PASSWORD` y `ADMIN_SESSION_SECRET`.
+2. Importa el repositorio desde GitHub.
+3. Conserva el comando de construcción predeterminado y despliega con Node.js 18 o superior.
+
+En Vercel, `process.env.VERCEL` activa el modo serverless:
+
+- Los archivos públicos continúan sirviéndose desde `public/`.
+- Los datos temporales se copian a `os.tmpdir()/guia-sena-colombo-aleman/locations.json`.
+- Los videos y cargas administrativas se guardan temporalmente en `os.tmpdir()/guia-sena-colombo-aleman/videos/`.
+
+El sistema de archivos de Vercel es persistente solo durante la ejecución de una instancia. Los videos incluidos en el repositorio deben volver a empaquetarse dentro de `public/videos/`; las cargas hechas desde `/admin` tienen persistencia temporal en `/tmp` y pueden desaparecer entre despliegues o instancias sin almacenamiento externo.

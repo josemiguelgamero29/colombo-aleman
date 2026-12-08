@@ -6,6 +6,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,11 +14,38 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'cambiar-esta-clave';
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'cambia-este-secreto-en-produccion';
 
 const ROOT = __dirname;
+const IS_VERCEL = Boolean(process.env.VERCEL);
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const VIDEO_DIR = path.join(PUBLIC_DIR, 'videos');
-const DATA_FILE = path.join(ROOT, 'data', 'locations.json');
+const RUNTIME_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), 'guia-sena-colombo-aleman')
+  : ROOT;
+const VIDEO_DIR = IS_VERCEL
+  ? path.join(RUNTIME_DIR, 'videos')
+  : path.join(PUBLIC_DIR, 'videos');
+const DATA_FILE = IS_VERCEL
+  ? path.join(RUNTIME_DIR, 'locations.json')
+  : path.join(ROOT, 'data', 'locations.json');
 
 fs.mkdirSync(VIDEO_DIR, { recursive: true });
+
+if (IS_VERCEL) {
+  const sourceDataFile = path.join(ROOT, 'data', 'locations.json');
+  if (!fs.existsSync(DATA_FILE) && fs.existsSync(sourceDataFile)) {
+    fs.copyFileSync(sourceDataFile, DATA_FILE);
+  }
+
+  const bundledVideoDir = path.join(PUBLIC_DIR, 'videos');
+  if (fs.existsSync(bundledVideoDir)) {
+    for (const filename of fs.readdirSync(bundledVideoDir)) {
+      if (path.extname(filename).toLowerCase() !== '.mp4') continue;
+      const source = path.join(bundledVideoDir, filename);
+      const target = path.join(VIDEO_DIR, filename);
+      if (!fs.existsSync(target) && fs.existsSync(source)) {
+        fs.copyFileSync(source, target);
+      }
+    }
+  }
+}
 
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -189,10 +217,6 @@ app.get('/admin', requireAdmin, (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'admin.html'));
 });
 
-app.use(express.static(PUBLIC_DIR, { index: 'index.html' }));
-
-app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, 'index.html')));
-
 app.use((error, req, res, next) => {
   if (req.path.startsWith('/api/admin/upload')) {
     return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({
@@ -202,7 +226,15 @@ app.use((error, req, res, next) => {
   next(error);
 });
 
-app.listen(PORT, () => {
-  console.log(`Guía Virtual SENA Colombo Alemán disponible en http://localhost:${PORT}`);
-  console.log(`Panel administrativo: http://localhost:${PORT}/admin`);
-});
+app.use(express.static(PUBLIC_DIR, { index: 'index.html' }));
+
+app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, 'index.html')));
+
+module.exports = app;
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Guía Virtual SENA Colombo Alemán disponible en http://localhost:${PORT}`);
+    console.log(`Panel administrativo: http://localhost:${PORT}/admin`);
+  });
+}
