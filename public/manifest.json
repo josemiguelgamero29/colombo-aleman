@@ -1,0 +1,11 @@
+{
+  "name": "Guía Virtual SENA Colombo Alemán",
+  "short_name": "Guía SENA",
+  "description": "Asistente conversacional para recorridos dentro del SENA Colombo Alemán",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#39A900",
+  "orientation": "portrait-primary",
+  "icons": []
+}

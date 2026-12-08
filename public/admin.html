@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color"="#39A900">
+  <title>Administración · Guía SENA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    body { min-height: 100dvh; background: #f4f6f8; }
+    .admin-shell { width: min(980px, calc(100% - 28px)); margin: 20px auto; }
+    .admin-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    .admin-header h1 { margin:0; font-family:"Plus Jakarta Sans",Inter,sans-serif; font-size:22px; }
+    .admin-header p { margin:5px 0 0; color:#6b756f; font-size:13px; }
+    .home-button,.logout-button { border:0; border-radius:10px; height:42px; padding:0 14px; display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:#354139; background:white; box-shadow:0 4px 14px rgba(31,55,42,.08); }
+    .logout-button { cursor:pointer; color:#9a3d35; }
+    .admin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .upload-card { position:relative; min-height:150px; border:2px dashed #cfd9d2; border-radius:16px; background:white; padding:14px; transition:.18s; }
+    .upload-card.dragging { border-color:#39a900; background:#f4fbef; transform:scale(.99); }
+    .upload-card-top { display:flex; align-items:center; gap:10px; }
+    .upload-icon { width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#2b7a00;background:#eaf7e4; }
+    .upload-card h2 { margin:0;font-size:14px; }
+    .status { display:inline-flex; align-items:center; gap:5px; margin-top:6px; color:#6b756f;font-size:11px; }
+    .status.available { color:#2b7a00; }
+    .status-dot { width:7px;height:7px;border-radius:50%;background:#aeb7b1; }
+    .status.available .status-dot { background:#39a900; }
+    .drop-copy { margin:18px 0 8px;color:#7a857f;font-size:12px; }
+    .select-button { height:36px;border:0;border-radius:9px;padding:0 11px;background:#eaf7e4;color:#2b7a00;font-size:12px;font-weight:800;cursor:pointer; }
+    .progress { position:absolute;left:14px;right:14px;bottom:12px;height:5px;border-radius:99px;background:#edf1ee;overflow:hidden;display:none; }
+    .progress span { display:block;width:0;height:100%;background:#39a900;transition:.2s; }
+    .login-modal { position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(20,38,27,.72);backdrop-filter:blur(8px); }
+    .login-modal.hidden { display:none; }
+    .login-box { width:min(390px,100%);background:white;border-radius:20px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .login-box h2 { margin:0;font-family:"Plus Jakarta Sans",Inter,sans-serif; }
+    .login-box p { color:#6b756f;font-size:13px; }
+    .login-box input { width:100%;height:48px;border:1px solid #e5eae7;border-radius:12px;padding:0 13px;margin:8px 0;outline:none; }
+    .login-box input:focus { border-color:#39a900; }
+    .login-box button { width:100%;height:48px;border:0;border-radius:12px;background:#39a900;color:white;font-weight:800; }
+    .login-error { min-height:18px;color:#b43d33!important;font-size:12px!important; }
+    @media(max-width:620px){ body{padding:0}.admin-shell{width:calc(100% - 20px);margin:10px auto}.admin-header h1{font-size:17px}.admin-grid{grid-template-columns:1fr}.home-button span{display:none} }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><h1>Gestión de recorridos</h1><p>Arrastra un MP4 o selecciónalo para reemplazarlo.</p></div>
+      <div style="display:flex;gap:8px">
+        <a class="home-button" href="/"><i data-lucide="message-circle"></i><span>Chat</span></a>
+        <button class="logout-button" id="logoutButton" type="button"><i data-lucide="log-out"></i></button>
+      </div>
+    </header>
+    <section class="admin-grid" id="adminGrid"></section>
+  </main>
+
+  <div class="login-modal" id="loginModal">
+    <form class="login-box" id="loginForm">
+      <h2>Acceso administrativo</h2>
+      <p>Ingresa la contraseña configurada en el servidor.</p>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+      <p class="login-error" id="loginError"></p>
+      <button type="submit">Ingresar</button>
+    </form>
+  </div>
+
+  <script>
+    const grid = document.getElementById('adminGrid');
+    const loginModal = document.getElementById('loginModal');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+
+    async function isAuthenticated() {
+      const response = await fetch('/api/admin/status');
+      return (await response.json()).authenticated;
+    }
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      loginError.textContent = '';
+      const password = document.getElementById('password').value;
+      const response = await fetch('/api/admin/login', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ password })
+      });
+      if (!response.ok) {
+        loginError.textContent = 'Contraseña incorrecta.';
+        return;
+      }
+      loginModal.classList.add('hidden');
+      loadLocations();
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method:'POST' });
+      location.reload();
+    });
+
+    function uploadFile(location, file, card) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.mp4')) {
+        alert('Solo se permiten archivos MP4.');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('destination', location.id);
+      formData.append('video', file);
+      const progress = card.querySelector('.progress');
+      const bar = progress.querySelector('span');
+      progress.style.display = 'block';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/admin/upload');
+      xhr.upload.addEventListener('progress', event => {
+        if (event.lengthComputable) bar.style.width = `${Math.round(event.loaded / event.total * 100)}%`;
+      });
+      xhr.onload = async () => {
+        progress.style.display = 'none';
+        bar.style.width = '0';
+        if (xhr.status >= 200 && xhr.status < 300) {
+          alert(`${location.name} actualizado correctamente.`);
+          loadLocations();
+        } else {
+          let message = 'No fue posible subir el video.';
+          try { message = JSON.parse(xhr.responseText).error || message; } catch (_) {}
+          alert(message);
+        }
+      };
+      xhr.onerror = () => { progress.style.display = 'none'; alert('Error de conexión al subir el video.'); };
+      xhr.send(formData);
+    }
+
+    async function loadLocations() {
+      const response = await fetch('/api/locations');
+      const data = await response.json();
+      grid.innerHTML = '';
+      data.locations.forEach(location => {
+        const card = document.createElement('article');
+        card.className = 'upload-card';
+        card.innerHTML = `
+          <div class="upload-card-top">
+            <div class="upload-icon"><i data-lucide="${location.icon}"></i></div>
+            <div><h2>${location.name}</h2><div class="status ${location.videoAvailable ? 'available' : ''}"><span class="status-dot"></span>${location.videoAvailable ? 'Video disponible' : 'Sin video'}</div></div>
+          </div>
+          <p class="drop-copy">Arrastra aquí el archivo <b>${location.video}</b></p>
+          <button class="select-button" type="button">Seleccionar MP4</button>
+          <input type="file" accept="video/mp4,.mp4" hidden>
+          <div class="progress"><span></span></div>`;
+
+        const input = card.querySelector('input');
+        card.querySelector('.select-button').addEventListener('click', () => input.click());
+        input.addEventListener('change', () => uploadFile(location, input.files[0], card));
+        ['dragenter','dragover'].forEach(type => card.addEventListener(type, event => {
+          event.preventDefault(); card.classList.add('dragging');
+        }));
+        ['dragleave','drop'].forEach(type => card.addEventListener(type, event => {
+          event.preventDefault(); card.classList.remove('dragging');
+        }));
+        card.addEventListener('drop', event => uploadFile(location, event.dataTransfer.files[0], card));
+        grid.appendChild(card);
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function init() {
+      if (await isAuthenticated()) {
+        loginModal.classList.add('hidden');
+        loadLocations();
+      } else {
+        loginModal.classList.remove('hidden');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+    init();
+  </script>
+</body>
+</html>

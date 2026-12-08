@@ -1,0 +1,82 @@
+[
+  {
+    "id": "subdireccion",
+    "name": "Subdirección",
+    "description": "Oficina principal y atención institucional.",
+    "icon": "building-2",
+    "video": "subdireccion.mp4",
+    "keywords": ["subdireccion", "subdirector", "subdirectora", "director", "directora", "gerencia", "oficina principal", "direccion", "administracion"]
+  },
+  {
+    "id": "auditorio",
+    "name": "Auditorio",
+    "description": "Espacio para eventos, conferencias y formación.",
+    "icon": "drama",
+    "video": "auditorio.mp4",
+    "keywords": ["auditorio", "evento", "eventos", "charla", "charlas", "conferencia", "conferencias", "teatro", "acto", "presentacion"]
+  },
+  {
+    "id": "soldadura",
+    "name": "Área de Soldadura",
+    "description": "Taller y ambiente de procesos de soldadura.",
+    "icon": "flame",
+    "video": "soldadura.mp4",
+    "keywords": ["soldadura", "soldar", "taller de soldadura", "metalmecanica", "metal mecanica", "soldador", "fabrica metalica"]
+  },
+  {
+    "id": "bienestar",
+    "name": "Bienestar al Aprendiz",
+    "description": "Apoyo, acompañamiento y servicios a aprendices.",
+    "icon": "heart-pulse",
+    "video": "bienestar.mp4",
+    "keywords": ["bienestar", "bienestar al aprendiz", "psicologia", "psicologo", "enfermeria", "apoyo", "gimnasio", "enfermo", "salud", "primeros auxilios", "acompañamiento"]
+  },
+  {
+    "id": "cancha",
+    "name": "Cancha de Fútbol",
+    "description": "Área deportiva para fútbol y actividades físicas.",
+    "icon": "circle-dot",
+    "video": "cancha.mp4",
+    "keywords": ["cancha", "futbol", "balon", "pelota", "deporte", "jugar", "juego", "escolar", "canchas", "cancha deportiva"]
+  },
+  {
+    "id": "mecatronica",
+    "name": "Ambiente Mecatrónica",
+    "description": "Taller de automatización, electrónica y robótica.",
+    "icon": "bot",
+    "video": "mecatronica.mp4",
+    "keywords": ["mecatronica", "robots", "robotica", "automatizacion", "electronica", "taller mecatronica", "ambiente mecatronica", "control", "plc", "sensores"]
+  },
+  {
+    "id": "coordinacion",
+    "name": "Coordinación Académica",
+    "description": "Gestión académica, coordinación y asuntos estudiantiles.",
+    "icon": "clipboard-list",
+    "video": "coordinacion.mp4",
+    "keywords": ["coordinacion", "coordinacion academica", "coordinador", "coordinadora", "academica", "certificado", "horarios", "horario", "notas", "calificaciones", "queja academica", "matricula", "matriculas"]
+  },
+  {
+    "id": "biblioteca",
+    "name": "Biblioteca",
+    "description": "Consulta de libros, estudio y computadores.",
+    "icon": "library-big",
+    "video": "biblioteca.mp4",
+    "keywords": ["biblioteca", "libros", "libro", "estudiar", "computadores", "computador", "leer", "lectura", "bases de datos", "prestamo"]
+  },
+  {
+    "id": "banos",
+    "name": "Baños",
+    "description": "Servicios sanitarios disponibles en el centro.",
+    "icon": "bath",
+    "video": "banos.mp4",
+    "keywords": ["banos", "baño", "orinar", "sanitario", "sanitarios", "tocador", "hacer chichi", "wc", "aseo", "cabina", "pis"]
+  },
+  {
+    "id": "cafeteria",
+    "name": "Cafetería",
+    "description": "Espacio para comprar alimentos y bebidas.",
+    "icon": "coffee",
+    "video": "cafeteria.mp4",
+    "keywords": ["cafeteria", "tengo hambre", "hambre", "comer", "almuerzo", "cafe", "bebida", "tienda", "snack", "comida", "desayuno"]
+  }
+]

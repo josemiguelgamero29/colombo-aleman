@@ -1,0 +1,20 @@
+{
+  "name": "guia-virtual-sena-colombo-aleman",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA conversacional para orientar visitantes desde la entrada principal del SENA Colombo Alemán.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "multer": "^2.5.0"
+  }
+}

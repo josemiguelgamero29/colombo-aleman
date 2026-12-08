@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color"="#39A900">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="description" content="Guía virtual del SENA Colombo Alemán">
+  <title>Guía Virtual SENA Colombo Alemán</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell" aria-label="Asistente virtual SENA">
+    <header class="chat-header">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img"><circle cx="24" cy="24" r="22" fill="#39A900"/><path d="M24 10l3.8 7.7 8.5 1.2-6.2 6 1.5 8.5-7.6-4-7.6 4 1.5-8.5-6.2-6 8.5-1.2L24 10z" fill="white"/><circle cx="24" cy="24" r="5" fill="#39A900"/></svg>
+      </div>
+      <div class="header-copy">
+        <h1>Asistente SENA Colombo Alemán</h1>
+        <p><span class="online-dot"></span>En línea · Punto de partida: Entrada Principal</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button header-icon-button" id="creditsButton" type="button" aria-label="Créditos del proyecto" title="Créditos del proyecto">
+          <i data-lucide="info"></i>
+        </button>
+        <button class="icon-button header-icon-button" id="resetButton" type="button" aria-label="Reiniciar conversación" title="Reiniciar">
+          <i data-lucide="rotate-ccw"></i>
+        </button>
+      </div>
+    </header>
+
+    <section class="chat-area" id="chatArea" aria-live="polite" aria-label="Conversación">
+      <div class="date-divider"><span>Guía virtual</span></div>
+      <div id="messages"></div>
+      <div id="quickReplies" class="quick-replies" aria-label="Lugares disponibles"></div>
+    </section>
+
+    <div class="bottom-panel">
+      <form class="composer" id="chatForm" autocomplete="off">
+        <label class="sr-only" for="chatInput">¿A dónde te diriges?</label>
+        <input id="chatInput" name="message" type="text" maxlength="180" placeholder="Escribe a dónde quieres ir…" enterkeyhint="send">
+        <button id="sendButton" type="submit" aria-label="Enviar mensaje"><i data-lucide="send-horizontal"></i></button>
+      </form>
+      <p class="creator-signature">Desarrollado por José de Jesús Llerena Pacheco • SENA Colombo Alemán</p>
+    </div>
+  </main>
+
+  <div class="credits-modal" id="creditsModal" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" aria-hidden="true">
+    <div class="credits-dialog">
+      <button class="credits-close" id="creditsClose" type="button" aria-label="Cerrar créditos" title="Cerrar">
+        <i data-lucide="x"></i>
+      </button>
+      <span class="credits-badge">Proyecto Formativo • SENA Colombo Alemán</span>
+      <h2 id="creditsTitle">Créditos del Aplicativo</h2>
+      <article class="author-card">
+        <div class="author-avatar" aria-hidden="true"><i data-lucide="code-2"></i></div>
+        <div>
+          <h3>José de Jesús Llerena Pacheco</h3>
+          <p>Desarrollo Full-Stack, Diseño UI/UX y Arquitectura del Sistema</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</body>
+</html>
